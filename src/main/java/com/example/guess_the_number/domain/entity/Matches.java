@@ -3,12 +3,14 @@ package com.example.guess_the_number.domain.entity;
 import com.example.guess_the_number.MatchStatus;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
 public class Matches {
 
     @Id
@@ -19,20 +21,21 @@ public class Matches {
     @Enumerated(EnumType.STRING)
     private MatchStatus status;
 
+    @Setter
     @ManyToOne
-    private Players turnPlayerId;
+    private Players turnPlayer;
 
     private Integer totalNumber;
 
     private Integer turnNumber;
 
+    @Setter
+    private LocalDateTime matchStartedAt;
+
     private LocalDateTime turnStartedAt;
 
     @ManyToOne
     private Players winnerPlayerId;//Playerクラスを作る
-
-    @Setter
-    private LocalDateTime matchStartedAt;
 
 
     public static Matches createStartMatch(){
