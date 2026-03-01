@@ -3,10 +3,12 @@ package com.example.guess_the_number.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
 public class ActionHistory {
 
     @Id
