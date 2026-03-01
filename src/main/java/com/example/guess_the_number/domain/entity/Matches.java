@@ -3,7 +3,9 @@ package com.example.guess_the_number.domain.entity;
 import com.example.guess_the_number.MatchStatus;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -13,6 +15,7 @@ public class Matches {
     @GeneratedValue(strategy = GenerationType.IDENTITY)//自動採番
     private Integer matchId;
 
+    @Setter
     @Enumerated(EnumType.STRING)
     private MatchStatus status;
 
@@ -23,11 +26,19 @@ public class Matches {
 
     private Integer turnNumber;
 
-    private LocalDateTime turnStarted_at;
+    private LocalDateTime turnStartedAt;
 
     @ManyToOne
-    private Players winner_playerId;//Playerクラスを作る
+    private Players winnerPlayerId;//Playerクラスを作る
 
-    private LocalDateTime matchStarted_At;
+    @Setter
+    private LocalDateTime matchStartedAt;
 
+
+    public static Matches createStartMatch(){
+        Matches match = new Matches();
+        match.setStatus(MatchStatus.IN_PROGRESS);
+        match.setMatchStartedAt(LocalDateTime.now());
+        return match;
+    }
 }
