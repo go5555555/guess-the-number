@@ -2,11 +2,9 @@ package com.example.guess_the_number.domain.entity;
 
 import com.example.guess_the_number.MatchStatus;
 import jakarta.persistence.*;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -23,9 +21,12 @@ public class Matches {
 
     @Setter
     @ManyToOne
+    @JoinColumn(name = "turn_player_id")//これがないとカラム名がturn_player_unique_player_idになってしまう。
     private Players turnPlayer;
 
-    private Integer totalNumber;
+    private Integer readyPlayerCount = 0;
+
+    private Integer totalPiece;
 
     private Integer turnNumber;
 
@@ -35,7 +36,8 @@ public class Matches {
     private LocalDateTime turnStartedAt;
 
     @ManyToOne
-    private Players winnerPlayerId;//Playerクラスを作る
+    @JoinColumn(name = "winner_player_id")//これがないとカラム名がwinner_player_unique_player_idになってしまう。
+    private Players winnerPlayer;
 
 
     public static Matches createStartMatch(){
