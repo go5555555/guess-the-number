@@ -2,7 +2,6 @@ package com.example.guess_the_number.domain.entity;
 
 
 import jakarta.persistence.*;
-import lombok.Data;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -25,7 +24,7 @@ public class ActionHistory {
 
     private Integer turnNumber;
 
-    private Integer declarationNumber;
+    private Integer declarationPiece;
 
     private LocalDateTime turnStartedAt;
 }
