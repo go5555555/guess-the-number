@@ -29,7 +29,6 @@ public class Players {
     @Enumerated(EnumType.STRING)
     private FirstOrSecond firstOrSecond;
 
-    @Column(updatable = false)
     private Integer firstSelectPiece;
 
     public static Players joinPlayer(Integer playerId,Matches match,FirstOrSecond firstOrSecond) {

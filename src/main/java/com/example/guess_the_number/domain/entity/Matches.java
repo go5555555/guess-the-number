@@ -20,12 +20,11 @@ public class Matches {
     private MatchStatus status;
 
     @Setter
-    @ManyToOne
-    @JoinColumn(name = "turn_player_id")//これがないとカラム名がturn_player_unique_player_idになってしまう。
-    private Players turnPlayer;
+    private Integer turnPlayer;
 
     private Integer readyPlayerCount = 0;
 
+    @Setter
     private Integer totalPiece;
 
     private Integer turnNumber;
@@ -35,10 +34,7 @@ public class Matches {
 
     private LocalDateTime turnStartedAt;
 
-    @ManyToOne
-    @JoinColumn(name = "winner_player_id")//これがないとカラム名がwinner_player_unique_player_idになってしまう。
-    private Players winnerPlayer;
-
+    private Integer winnerPlayerId;
 
     public static Matches createStartMatch(){
         Matches match = new Matches();
