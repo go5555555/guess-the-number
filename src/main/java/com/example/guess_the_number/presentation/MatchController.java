@@ -7,15 +7,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/test")
+@RequestMapping("/match")
 @RequiredArgsConstructor
 public class MatchController {
 
     private final MatchApplicationService matchApplicationService;
 
     @GetMapping("/start")
-    public String testStart(Integer myPlayerId, Integer opponentPlayerId) {
+    public void testStart(Integer myPlayerId, Integer opponentPlayerId) {
         matchApplicationService.joinMatch( myPlayerId, opponentPlayerId);
-        return "DBを確認してみて！試合が作られたはずだぞ！";
     }
+
+    @GetMapping("/set")
+    public void selectPiece(Integer matchId, Integer playerId, Integer firstSelectPiece) {
+        matchApplicationService.firstSelectPiece(matchId, playerId,firstSelectPiece);
+    }
+
 }
