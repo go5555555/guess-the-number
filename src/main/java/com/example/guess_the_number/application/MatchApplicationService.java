@@ -45,6 +45,7 @@ public class MatchApplicationService {
         playersRepository.save(p2);
 
     }
+
     //TODO varsion（楽観的ロック）で実装　同時制御
     @Transactional
     public void firstSelectPiece(Integer matchId, Integer playerId, Integer firstSelectPiece) {
@@ -56,18 +57,18 @@ public class MatchApplicationService {
 
         playersRepository.save(player);
 
-            matchesRepository.incrementReadyPlayerCount(matchId);
+        matchesRepository.incrementReadyPlayerCount(matchId);
 
-            Integer count = matchesRepository.getReadyPlayerCount(matchId);
+        Integer count = matchesRepository.getReadyPlayerCount(matchId);
 
-            if (count == 2) {
-                Matches matches = matchesRepository.findById(matchId)
-                        .orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
-                List<Players> players = playersRepository.findByMatch_MatchId(matchId);
-                matchDomainService.calculateTotal(matches, players);
-                matchesRepository.save(matches);
-                System.out.println("全員揃った！試合開始フェーズへ移行します。");
-            }
+        if (count == 2) {
+            Matches matches = matchesRepository.findById(matchId)
+                    .orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
+            List<Players> players = playersRepository.findByMatch_MatchId(matchId);
+            matchDomainService.calculateTotal(matches, players);
+            matchesRepository.save(matches);
+            System.out.println("全員揃った！試合開始フェーズへ移行します。");
         }
-
     }
+
+}

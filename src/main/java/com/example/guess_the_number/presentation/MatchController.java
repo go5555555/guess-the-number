@@ -15,12 +15,12 @@ public class MatchController {
 
     @GetMapping("/start")
     public void testStart(Integer myPlayerId, Integer opponentPlayerId) {
-        matchApplicationService.joinMatch( myPlayerId, opponentPlayerId);
+        matchApplicationService.joinMatch(myPlayerId, opponentPlayerId);
     }
 
     @GetMapping("/set")
     public void selectPiece(Integer matchId, Integer playerId, Integer firstSelectPiece) {
-        matchApplicationService.firstSelectPiece(matchId, playerId,firstSelectPiece);
+        matchApplicationService.firstSelectPiece(matchId, playerId, firstSelectPiece);
     }
 
 }
