@@ -21,6 +21,8 @@ public class MatchApplicationService {
     private final MatchDomainService matchDomainService;
 
     /*開始～数選択直前まで*/
+    //TODO Usersテーブルがある前提の書き方に変える。受け取ったuserIDがDBに存在しているかチェックなければ例外
+    //User u1 = userRepository.findById(u1Id).orElseThrow(() -> new UserNotFoundException(u1Id));
     @Transactional
     public void joinMatch(Integer myPlayerId, Integer opponentPlayerId) {
         //試合開始
@@ -34,13 +36,9 @@ public class MatchApplicationService {
         Players p1 = Players.joinPlayer(myPlayerId, newMatch, p1Order);
         Players p2 = Players.joinPlayer(opponentPlayerId, newMatch, p2Order);
 
-        if (p1.getFirstOrSecond() == FirstOrSecond.FIRST) {
-            newMatch.setTurnPlayer(p1.getUniquePlayerId());
-            matchesRepository.save(newMatch);
-        } else {
-            newMatch.setTurnPlayer(p2.getUniquePlayerId());
-            matchesRepository.save(newMatch);
-        }
+        Integer firstPlayerId = (p1.getFirstOrSecond() == FirstOrSecond.FIRST)?p1.getUniquePlayerId():p2.getUniquePlayerId();
+        newMatch.setTurnPlayer(firstPlayerId);
+        matchesRepository.save(newMatch);
         playersRepository.save(p1);
         playersRepository.save(p2);
 
