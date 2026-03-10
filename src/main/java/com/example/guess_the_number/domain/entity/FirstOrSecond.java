@@ -10,4 +10,8 @@ public enum FirstOrSecond {
     SECOND("後攻");
 
     private final String displayName;
+
+    public boolean isFirst() {
+        return this == FIRST;
+    }
 }

@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -19,8 +20,7 @@ public class Matches {
     @Enumerated(EnumType.STRING)
     private MatchStatus status;
 
-    @Setter
-    private Integer turnPlayer;
+    private Integer turnPlayerId;
 
     private Integer readyPlayerCount = 0;
 
@@ -41,5 +41,13 @@ public class Matches {
         match.setStatus(MatchStatus.IN_PROGRESS);
         match.setMatchStartedAt(LocalDateTime.now());
         return match;
+    }
+
+    public void determineTurnPlayerId(List<Players> players){
+        this.turnPlayerId = players.stream()
+                .filter(Players::isFirst) // isFirst()がtrueのやつを探す
+                .findFirst()              // 最初の1人を見つける
+                .map(Players::getUniquePlayerId) // IDを取り出す
+                .orElseThrow();           // もし誰もFIRSTじゃなかったらエラーを出す
     }
 }
