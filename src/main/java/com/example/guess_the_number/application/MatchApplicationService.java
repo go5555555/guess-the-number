@@ -57,22 +57,22 @@ public class MatchApplicationService {
 
         Players player = playersRepository.findByMatch_MatchIdAndPlayerId(matchId, playerId)
                 .orElseThrow(() -> new RuntimeException("プレイヤーが見つかりません"));
-
+        //数選択
         player.selectPiece(firstSelectPiece);
-
         playersRepository.save(player);
-
+        //プレイヤーが選択した回数を増やす
         matchesRepository.incrementReadyPlayerCount(matchId);
 
         Integer count = matchesRepository.getReadyPlayerCount(matchId);
 
+        //二人が数選択済みなら
         if (count == 2) {
-            Matches matches = matchesRepository.findById(matchId)
-                    .orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
+            Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
             List<Players> players = playersRepository.findByMatch_MatchId(matchId);
-            matchDomainService.calculateTotal(matches, players);
-            matchesRepository.save(matches);
-            System.out.println("全員揃った！試合開始フェーズへ移行します。");
+            //この試合にプレイヤーが二人いることをチェック（一応）
+            matchDomainService.checkNumberOfPlayer(players);
+            matchDomainService.calculateTotal(match, players);
+            matchesRepository.save(match);
         }
     }
 
