@@ -1,9 +1,9 @@
 package com.example.guess_the_number.application;
 
-import com.example.guess_the_number.domain.entity.FirstOrSecond;
 import com.example.guess_the_number.domain.entity.Matches;
 import com.example.guess_the_number.domain.entity.Players;
 import com.example.guess_the_number.domain.entity.Users;
+import com.example.guess_the_number.domain.factory.PlayerFactory;
 import com.example.guess_the_number.domain.repository.MatchesRepository;
 import com.example.guess_the_number.domain.repository.PlayersRepository;
 import com.example.guess_the_number.domain.repository.UsersRepository;
@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -23,13 +22,15 @@ public class MatchApplicationService {
     private final MatchesRepository matchesRepository;
     private final PlayersRepository playersRepository;
     private final MatchDomainService matchDomainService;
+    private final PlayerFactory playerFactory;
 
 
     /*開始～数選択直前まで*/
-    //TODO NotfoundUserExeption　作ったほうがいいかな？
+    //TODO NotfoundUserException　作る　
+    //TODO エラーメッセージの定数化
     @Transactional
-    //登録済みのユーザーか審査
     public void joinMatch(MatchRequest matchRequest) {
+        //登録済みのユーザーか審査
         Users user1 = usersRepository.findById(matchRequest.getPlayerId1())
                 .orElseThrow(() -> new IllegalArgumentException("プレイヤー1が見つからない"));
 
@@ -38,13 +39,15 @@ public class MatchApplicationService {
 
         //試合開始
         Matches newMatch = Matches.createStartMatch();
-
-        //先攻と後攻を決める
-        List<Players> players = Players.joinPlayer(user1, user2 ,newMatch);
-        newMatch.determineTurnPlayerId(players);
-
-        matchesRepository.save(newMatch);
+        //参加プレイヤー二人を試合に参加させる
+        List<Players> players = playerFactory.joinPlayer(user1, user2, newMatch);
+        //プレイヤーを保存
         playersRepository.saveAll(players);
+        //先攻と後攻を決める
+        newMatch.determineTurnPlayerId(players);
+        //試合情報を保存
+        matchesRepository.save(newMatch);
+
 
     }
 
