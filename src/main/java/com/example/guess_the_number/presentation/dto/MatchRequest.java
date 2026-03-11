@@ -1,10 +1,10 @@
 package com.example.guess_the_number.presentation.dto;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Getter
+@Data
 @NoArgsConstructor
 public class MatchRequest {
 

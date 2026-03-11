@@ -4,6 +4,7 @@ import com.example.guess_the_number.application.MatchApplicationService;
 import com.example.guess_the_number.presentation.dto.MatchRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,7 +16,7 @@ public class MatchController {
     private final MatchApplicationService matchApplicationService;
 
     @GetMapping("/start")
-    public void testStart(MatchRequest matchRequest) {
+    public void testStart(@ModelAttribute MatchRequest matchRequest) {
         matchApplicationService.joinMatch(matchRequest);
     }
 

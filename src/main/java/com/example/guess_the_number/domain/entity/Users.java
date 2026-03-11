@@ -1,10 +1,12 @@
 package com.example.guess_the_number.domain.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Getter
@@ -18,14 +20,13 @@ public class Users {
 
     private String userName;
 
-
     public static Users createUser(String userName) {
         Users user = new Users();
         user.userName = userName;
         return user;
     }
 
-    public void changeName(String newName){
+    public void changeName(String newName) {
         if (newName == null || newName.isBlank()) {
             throw new IllegalArgumentException("名前は空にできません");
         }
