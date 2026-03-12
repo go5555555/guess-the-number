@@ -50,4 +50,9 @@ public class Matches {
                 .map(Players::getUniquePlayerId) // IDを取り出す
                 .orElseThrow();           // もし誰もFIRSTじゃなかったらエラーを出す
     }
+
+    public void changeStatusToDeclaration(){
+        this.status = MatchStatus.IN_PROGRESS;
+    }
+
 }

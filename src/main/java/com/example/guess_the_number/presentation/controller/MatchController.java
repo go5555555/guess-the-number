@@ -2,6 +2,7 @@ package com.example.guess_the_number.presentation.controller;
 
 import com.example.guess_the_number.application.MatchApplicationService;
 import com.example.guess_the_number.presentation.dto.MatchRequest;
+import com.example.guess_the_number.presentation.dto.MatchStatusResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -22,7 +23,7 @@ public class MatchController {
 
     @GetMapping("/set")
     public void selectPiece(Integer matchId, Integer playerId, Integer firstSelectPiece) {
-        matchApplicationService.firstSelectPiece(matchId, playerId, firstSelectPiece);
+        MatchStatusResponse matchStatusResponse = matchApplicationService.firstSelectPiece(matchId, playerId, firstSelectPiece);
     }
 
 }

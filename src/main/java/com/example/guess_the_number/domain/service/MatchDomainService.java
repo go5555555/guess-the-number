@@ -13,7 +13,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class MatchDomainService {
 
-    public void calculateTotal(Matches matches, List<Players> players) {
+    public void calculateTotalPiece(Matches matches, List<Players> players) {
         Integer totalPiece = 0;
 
         for (Players p : players) {
