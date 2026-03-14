@@ -42,7 +42,7 @@ public class MatchApplicationService {
                 .orElseThrow(() -> new IllegalArgumentException("プレイヤー2が見つからない"));
 
         //試合開始
-        Matches newMatch = Matches.createStartMatch();
+        Matches newMatch = Matches.create();
         //参加プレイヤー二人を試合に参加させる
         List<Players> players = playerFactory.joinPlayer(user1, user2, newMatch);
         //プレイヤーを保存
@@ -73,17 +73,8 @@ public class MatchApplicationService {
             matchDomainService.checkNumberOfPlayer(players);
             matchDomainService.calculateTotalPiece(match, players);
             match.changeStatusToDeclaration();
-    }
+        }
         return matchMapper.toMatchStatusResponse(match);
     }
-
-//    @Transactional
-//    public void declarationTotalPiece(Integer matchId, Integer playerId, Integer declarationPiece){
-//        //
-//        Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new RuntimeException("試合が見つかりません"));
-//        match.getTurnPlayerId();
-//
-//    }
-
 
 }

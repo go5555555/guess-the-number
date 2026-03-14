@@ -21,7 +21,7 @@ public class PlayerFactory {
 
         for (int i = 0; i < users.size(); i++) {
             Users user = users.get(i);
-            Players player = new Players();
+            Players player = Players.create();
 
             player.setPlayerId(user.getUserId());
             player.setPlayerName(user.getUserName());

@@ -2,7 +2,9 @@ package com.example.guess_the_number.domain.entity;
 
 import com.example.guess_the_number.MatchStatus;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -10,6 +12,7 @@ import java.util.List;
 
 @Entity
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Matches {
 
     @Id
@@ -18,7 +21,7 @@ public class Matches {
 
     @Setter
     @Enumerated(EnumType.STRING)
-    private MatchStatus status;
+    private MatchStatus status = MatchStatus.PREPARING;
 
     private Integer turnPlayerId;
 
@@ -27,23 +30,20 @@ public class Matches {
     @Setter
     private Integer totalPiece;
 
-    private Integer turnNumber;
+    private Integer turnCount = 0;
 
     @Setter
     private LocalDateTime matchStartedAt;
 
-    private LocalDateTime turnStartedAt;
+    private LocalDateTime turnStartedAt = LocalDateTime.now();
 
     private Integer winnerPlayerId;
 
-    public static Matches createStartMatch(){
-        Matches match = new Matches();
-        match.setStatus(MatchStatus.IN_PROGRESS);
-        match.setMatchStartedAt(LocalDateTime.now());
-        return match;
+    public static Matches create() {
+        return new Matches();
     }
 
-    public void determineTurnPlayerId(List<Players> players){
+    public void determineTurnPlayerId(List<Players> players) {
         this.turnPlayerId = players.stream()
                 .filter(Players::isFirst) // isFirst()がtrueのやつを探す
                 .findFirst()              // 最初の1人を見つける
@@ -51,7 +51,7 @@ public class Matches {
                 .orElseThrow();           // もし誰もFIRSTじゃなかったらエラーを出す
     }
 
-    public void changeStatusToDeclaration(){
+    public void changeStatusToDeclaration() {
         this.status = MatchStatus.IN_PROGRESS;
     }
 

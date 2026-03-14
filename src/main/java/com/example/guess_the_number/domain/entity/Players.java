@@ -1,15 +1,14 @@
 package com.example.guess_the_number.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Getter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(uniqueConstraints = {
         @UniqueConstraint(columnNames = {"match_id", "player_id"})
 })
@@ -35,6 +34,10 @@ public class Players {
     private FirstOrSecond firstOrSecond;
 
     private Integer firstSelectPiece;
+
+    public static Players create(){
+        return new Players();
+    }
 
 
     public void selectPiece(Integer firstSelectPiece) {
