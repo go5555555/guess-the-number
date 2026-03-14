@@ -17,4 +17,8 @@ public interface MatchesRepository extends JpaRepository<Matches, Integer> {
 
     @Query("SELECT m.readyPlayerCount FROM Matches m WHERE m.matchId = :matchId")
     Integer getReadyPlayerCount(@Param("matchId") Integer matchId);
+
+    @Modifying //JPAで書き換えるSQLをオリジナルで書く場合はこれを付けないと動かない
+    @Query("UPDATE Matches m SET m.turnCount = m.turnCount + 1 WHERE m.matchId = :matchId")
+    void incrementTurnCount(@Param("matchId") Integer matchId);
 }
