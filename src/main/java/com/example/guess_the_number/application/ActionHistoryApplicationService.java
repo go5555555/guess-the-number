@@ -10,6 +10,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ActionHistoryApplicationService {
@@ -20,14 +22,16 @@ public class ActionHistoryApplicationService {
     @Transactional
     public void declarationTotalPiece(Players player, Integer declarationPiece) {
         Matches match = matchesRepository.findById(player.getMatch().getMatchId()).orElseThrow(() -> new RuntimeException("試合が見つかりません"));
+
         matchesRepository.incrementTurnCount(match.getMatchId());
+
         //先攻後攻確認
         actionHistoryDomainService.validatePlayerTurn(match, player);
 
-        ActionHistory actionHistory = actionHistoryDomainService.processDeclaration(match, player, declarationPiece);
+        List<ActionHistory> oldActionHistory = actionHistoryRepository.findByMatch_MatchId(match.getMatchId());
+        ActionHistory newActionHistory = actionHistoryDomainService.processDeclaration(match, player, declarationPiece,oldActionHistory);
 
-        //ActionHistory.create(match,player,declarationPiece, judgement);
-        actionHistoryRepository.save(actionHistory);
+        actionHistoryRepository.save(newActionHistory);
 
     }
 }
