@@ -22,14 +22,14 @@ public class ActionHistoryApplicationService {
     @Transactional
     public void declarationTotalPiece(Players player, Integer declarationPiece) {
         Matches match = matchesRepository.findById(player.getMatch().getMatchId()).orElseThrow(() -> new RuntimeException("試合が見つかりません"));
-
-        matchesRepository.incrementTurnCount(match.getMatchId());
-
         //先攻後攻確認
         actionHistoryDomainService.validatePlayerTurn(match, player);
+        //ターン数を増やす
+        matchesRepository.incrementTurnCount(match.getMatchId());
 
         List<ActionHistory> oldActionHistory = actionHistoryRepository.findByMatch_MatchId(match.getMatchId());
-        ActionHistory newActionHistory = actionHistoryDomainService.processDeclaration(match, player, declarationPiece,oldActionHistory);
+        List<Integer> enemyDeclarationPiece = actionHistoryRepository.getEnemyDeclarationPiece(match.getMatchId(),player.getPlayerId());
+        ActionHistory newActionHistory = actionHistoryDomainService.processDeclaration(match, player, declarationPiece,oldActionHistory,enemyDeclarationPiece);
 
         actionHistoryRepository.save(newActionHistory);
 

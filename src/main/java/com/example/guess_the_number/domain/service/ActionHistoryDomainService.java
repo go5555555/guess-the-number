@@ -10,6 +10,11 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class ActionHistoryDomainService {
+    private static final int MIN_ADJUSTMENT = 1;
+    private static final int MAX_ADJUSTMENT = 10;
+    private static final int ENEMY_LOWER_BOUNDARY = 10;
+    private static final int ENEMY_UPPER_BOUNDARY = 12;
+
 
     public void validatePlayerTurn(Matches match, Players player) {
         //enumなので==でOK
@@ -23,7 +28,7 @@ public class ActionHistoryDomainService {
 
     }
 
-    public ActionHistory processDeclaration(Matches match, Players player, Integer declarationPiece, List<ActionHistory> oldActionHistory) {
+    public ActionHistory processDeclaration(Matches match, Players player, Integer declarationPiece, List<ActionHistory> oldActionHistory, List<Integer> enemyDeclarationPiece) {
         Integer totalPiece = Objects.requireNonNull(match.getTotalPiece(), "合計数の登録がありません");
         Integer firstSelectPiece = Objects.requireNonNull(player.getFirstSelectPiece(), player.getPlayerName() + "に初期登録数がありません");
 
@@ -31,7 +36,7 @@ public class ActionHistoryDomainService {
             Judgement judgement = Judgement.CORRECT;
             return ActionHistory.create(match, player, declarationPiece, judgement);
         }
-        if (isOutDeclaration(totalPiece, firstSelectPiece, declarationPiece, oldActionHistory)) {
+        if (isOutDeclaration(firstSelectPiece, declarationPiece, oldActionHistory, enemyDeclarationPiece)) {
             Judgement judgement = Judgement.OUT;
             return ActionHistory.create(match, player, declarationPiece, judgement);
         }
@@ -46,23 +51,65 @@ public class ActionHistoryDomainService {
     }
 
 
-    //TODO 【作成途中】ロジックの切り分けをこれから考える
-    private boolean isOutDeclaration(Integer totalPiece, Integer firstSelectPiece, Integer declarationPiece, List<ActionHistory> oldActionHistory) {
+    private boolean isOutDeclaration(Integer firstSelectPiece, Integer declarationPiece, List<ActionHistory> oldActionHistory, List<Integer> enemyDeclarationPiece) {
+        //初回で宣言できる最小値と最大値
+        int min = firstSelectPiece + MIN_ADJUSTMENT;
+        int max = firstSelectPiece + MAX_ADJUSTMENT;
+        //最小値未満または、最大値より大きい数字を宣言したらアウト
+        if (declarationPiece < min || declarationPiece > max) {
+            return true;
+        }
+
+        //既に宣言された数全て
         List<Integer> declarationPieceLog = oldActionHistory.stream()
                 .map(ActionHistory::getDeclarationPiece)
                 .filter(Objects::nonNull)
                 .toList();
-
-        //大前提自分の初期数を宣言したら即負け
-        if (firstSelectPiece.equals(declarationPiece)) {
+        //初回ターンでここまで来てるならセーフになるのでfalseを返す
+        if (declarationPieceLog.isEmpty()) {
+            return false;
+        }
+        //宣言済みの数字を言ったらアウト
+        if (isAlreadyDeclarationPiece(declarationPiece, declarationPieceLog)) {
             return true;
         }
-        //空なら初回
-        if (!declarationPieceLog.isEmpty()) {
+        //相手が宣言した数字から推測して矛盾した数字を言ったらアウト
+        if (isContradictoryDeclarationPiece(firstSelectPiece, declarationPiece, enemyDeclarationPiece)) {
+            return true;
+        }
+        //全部抜けてきたらセーフなのでfalseを返す
+        return false;
+
+    }
+
+    private boolean isAlreadyDeclarationPiece(Integer declarationPiece, List<Integer> declarationPieceLog) {
+        return declarationPieceLog.contains(declarationPiece);
+    }
+
+    private boolean isContradictoryDeclarationPiece(Integer firstSelectPiece, Integer declarationPiece, List<Integer> enemyDeclarationPiece) {
+
+        boolean isOverMax = enemyDeclarationPiece.stream()
+                .filter(n -> n <= ENEMY_LOWER_BOUNDARY)         // 10以下の数字だけに絞り込む
+                .min(Integer::compare)
+                .map(min -> min + firstSelectPiece <= declarationPiece)
+                .orElse(false);
+
+        if (isOverMax) {
+            return true;
+        }
+
+        boolean isUnderMin = enemyDeclarationPiece.stream()
+                .filter(n -> n >= ENEMY_UPPER_BOUNDARY)         // 12以上の数字だけに絞り込む
+                .max(Integer::compare)
+                .map(max -> max - MAX_ADJUSTMENT + firstSelectPiece > declarationPiece)
+                .orElse(false);
+
+
+        if (isUnderMin) {
             return true;
         }
         return false;
-    }
 
+    }
 
 }
