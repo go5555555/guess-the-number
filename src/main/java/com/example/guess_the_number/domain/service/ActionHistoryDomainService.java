@@ -19,8 +19,8 @@ public class ActionHistoryDomainService {
     public void validatePlayerTurn(Matches match, Players player) {
         //enumなので==でOK
         boolean isMyTurn = (player.getFirstOrSecond() == FirstOrSecond.FIRST)
-                ? (match.getTurnCount() % 2 != 0)
-                : (match.getTurnCount() % 2 == 0);
+                ? (match.getTurnCount() % 2 == 0)
+                : (match.getTurnCount() % 2 != 0);
 
         if (!isMyTurn) {
             throw new IllegalStateException("お前のターンじゃないよ");
@@ -89,9 +89,9 @@ public class ActionHistoryDomainService {
     private boolean isContradictoryDeclarationPiece(Integer firstSelectPiece, Integer declarationPiece, List<Integer> enemyDeclarationPiece) {
 
         boolean isOverMax = enemyDeclarationPiece.stream()
-                .filter(n -> n <= ENEMY_LOWER_BOUNDARY)         // 10以下の数字だけに絞り込む
+                .filter(n -> n <= ENEMY_LOWER_BOUNDARY) // 10以下の数字だけに絞り込む
                 .min(Integer::compare)
-                .map(min -> min + firstSelectPiece <= declarationPiece)
+                .map(min -> min + firstSelectPiece <= declarationPiece)//trueだったらOUT
                 .orElse(false);
 
         if (isOverMax) {

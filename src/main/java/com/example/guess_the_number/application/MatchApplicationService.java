@@ -35,10 +35,10 @@ public class MatchApplicationService {
     @Transactional
     public void joinMatch(MatchRequest matchRequest) {
         //登録済みのユーザーか審査
-        Users user1 = usersRepository.findById(matchRequest.getPlayerId1())
+        Users user1 = usersRepository.findById(matchRequest.playerId1())
                 .orElseThrow(() -> new IllegalArgumentException("プレイヤー1が見つからない"));
 
-        Users user2 = usersRepository.findById(matchRequest.getPlayerId2())
+        Users user2 = usersRepository.findById(matchRequest.playerId2())
                 .orElseThrow(() -> new IllegalArgumentException("プレイヤー2が見つからない"));
 
         //試合開始

@@ -25,7 +25,7 @@ public class ActionHistory {
     @JoinColumn(name = "player_id")
     private Players player;
 
-    private Integer turnNumber;
+    private Integer turnCount;
 
     private Integer declarationPiece;
 
@@ -41,7 +41,7 @@ public class ActionHistory {
 
         this.match = match;
         this.player = player;
-        this.turnNumber = match.getTurnCount();
+        this.turnCount = match.getTurnCount();
         this.declarationPiece = declarationPiece;
         this.judgement = judgement;
         this.turnStartedAt = LocalDateTime.now();

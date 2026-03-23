@@ -33,9 +33,7 @@ public class Matches {
     private Integer turnCount = 0;
 
     @Setter
-    private LocalDateTime matchStartedAt;
-
-    private LocalDateTime turnStartedAt = LocalDateTime.now();
+    private LocalDateTime matchStartedAt = LocalDateTime.now();
 
     private Integer winnerPlayerId;
 
