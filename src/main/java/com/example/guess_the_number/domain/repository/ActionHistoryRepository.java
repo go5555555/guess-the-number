@@ -12,6 +12,6 @@ import java.util.List;
 public interface ActionHistoryRepository extends JpaRepository<ActionHistory, Integer> {
     List<ActionHistory> findByMatch_MatchId(Integer matchMatchId);
 
-    @Query("SELECT a.declarationPiece FROM ActionPlayer a WHERE a.matchId = :matchId AND a.playerId <> :playerId ")
+    @Query("SELECT a.declarationPiece FROM ActionHistory a WHERE a.match.matchId = :matchId AND a.player.playerId <> :playerId ")
     List<Integer> getEnemyDeclarationPiece(@Param("matchId") Integer matchId,@Param("playerId") Integer playerId);
 }

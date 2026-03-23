@@ -6,6 +6,7 @@ import com.example.guess_the_number.domain.entity.Players;
 import com.example.guess_the_number.domain.repository.ActionHistoryRepository;
 import com.example.guess_the_number.domain.repository.MatchesRepository;
 import com.example.guess_the_number.domain.service.ActionHistoryDomainService;
+import com.example.guess_the_number.presentation.dto.ActionRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,12 +21,15 @@ public class ActionHistoryApplicationService {
     private final ActionHistoryRepository actionHistoryRepository;
 
     @Transactional
-    public void declarationTotalPiece(Players player, Integer declarationPiece) {
+    public void declarationTotalPiece(ActionRequest actionRequest) {
+        Players player = actionRequest.player();
+        Integer declarationPiece =actionRequest.declarationPiece();
+
         Matches match = matchesRepository.findById(player.getMatch().getMatchId()).orElseThrow(() -> new RuntimeException("試合が見つかりません"));
-        //先攻後攻確認
+        //先攻後攻確認　ターン数を＋する前のチェックだから、偶数が先攻・奇数なら後攻
         actionHistoryDomainService.validatePlayerTurn(match, player);
         //ターン数を増やす
-        matchesRepository.incrementTurnCount(match.getMatchId());
+        match.setTurnCount(match.getTurnCount()+1);
 
         List<ActionHistory> oldActionHistory = actionHistoryRepository.findByMatch_MatchId(match.getMatchId());
         List<Integer> enemyDeclarationPiece = actionHistoryRepository.getEnemyDeclarationPiece(match.getMatchId(),player.getPlayerId());

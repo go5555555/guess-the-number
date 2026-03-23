@@ -30,6 +30,7 @@ public class Matches {
     @Setter
     private Integer totalPiece;
 
+    @Setter
     private Integer turnCount = 0;
 
     @Setter
