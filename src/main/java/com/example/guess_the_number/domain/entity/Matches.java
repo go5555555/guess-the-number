@@ -51,7 +51,7 @@ public class Matches {
     }
 
     public void changeStatusToDeclaration() {
-        this.status = MatchStatus.IN_PROGRESS;
+        this.status = MatchStatus.SELECTING;
     }
 
 }

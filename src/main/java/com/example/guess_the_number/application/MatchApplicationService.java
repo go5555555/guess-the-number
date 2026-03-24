@@ -9,8 +9,9 @@ import com.example.guess_the_number.domain.repository.PlayersRepository;
 import com.example.guess_the_number.domain.repository.UsersRepository;
 import com.example.guess_the_number.domain.service.MatchDomainService;
 import com.example.guess_the_number.mapper.MatchMapper;
-import com.example.guess_the_number.presentation.dto.MatchRequest;
+import com.example.guess_the_number.presentation.dto.MatchStartRequest;
 import com.example.guess_the_number.presentation.dto.MatchStatusResponse;
+import com.example.guess_the_number.presentation.dto.PieceSelectRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,12 +34,12 @@ public class MatchApplicationService {
     //TODO どっちのplayerが見つからないのか分かるようにする。今のままだとプレイヤー１がない場合どっちもいないのか１だけなのか分からない。
     //TODO エラーメッセージの定数化
     @Transactional
-    public void joinMatch(MatchRequest matchRequest) {
+    public void joinMatch(MatchStartRequest matchStartRequest) {
         //登録済みのユーザーか審査
-        Users user1 = usersRepository.findById(matchRequest.playerId1())
+        Users user1 = usersRepository.findById(matchStartRequest.playerId1())
                 .orElseThrow(() -> new IllegalArgumentException("プレイヤー1が見つからない"));
 
-        Users user2 = usersRepository.findById(matchRequest.playerId2())
+        Users user2 = usersRepository.findById(matchStartRequest.playerId2())
                 .orElseThrow(() -> new IllegalArgumentException("プレイヤー2が見つからない"));
 
         //試合開始
@@ -56,7 +57,12 @@ public class MatchApplicationService {
 
     //TODO version（楽観的ロック）で実装　同時制御
     @Transactional
-    public MatchStatusResponse firstSelectPiece(Integer matchId, Integer playerId, Integer firstSelectPiece) {
+    public MatchStatusResponse firstSelectPiece(PieceSelectRequest pieceSelectRequest) {
+        Integer matchId = pieceSelectRequest.matchId();
+        Integer playerId = pieceSelectRequest.playerId();
+        Integer firstSelectPiece = pieceSelectRequest.firstSelectPiece();
+
+
         Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
         Players player = playersRepository.findByMatch_MatchIdAndPlayerId(matchId, playerId)
                 .orElseThrow(() -> new RuntimeException("プレイヤーが見つかりません"));
