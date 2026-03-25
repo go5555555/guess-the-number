@@ -13,26 +13,21 @@ import java.util.Random;
 @Component
 public class PlayerFactory {
 
-    public List<Players> joinPlayer(Users user1, Users user2, Matches match) {
+    public List<Players> joinPlayer(Users user,List<Players> players, Matches match) {
 
-        List<Users> users = List.of(user1, user2);
-        List<Players> players = new ArrayList<>();
-        boolean isPlayerFirst = new Random().nextBoolean();
+        if (players == null) {
+            players = new ArrayList<>();
+        }
 
-        for (int i = 0; i < users.size(); i++) {
-            Users user = users.get(i);
-            Players player = Players.create();
-
-            player.setPlayerId(user.getUserId());
-            player.setPlayerName(user.getUserName());
-            player.setMatch(match);
-
-            if (i == 0) {
-                player.setFirstOrSecond(isPlayerFirst ? FirstOrSecond.FIRST : FirstOrSecond.SECOND);
-            } else {
-                player.setFirstOrSecond(isPlayerFirst ? FirstOrSecond.SECOND : FirstOrSecond.FIRST);
-            }
-            players.add(player);
+        Players player = Players.create();
+        player.setPlayerId(user.getUserId());
+        player.setPlayerName(user.getUserName());
+        player.setMatch(match);
+        players.add(player);
+        if(players.size()==2) {
+            boolean isPlayerFirst = new Random().nextBoolean();
+            players.get(0).setFirstOrSecond(isPlayerFirst ? FirstOrSecond.FIRST : FirstOrSecond.SECOND);
+            players.get(1).setFirstOrSecond(isPlayerFirst ? FirstOrSecond.SECOND : FirstOrSecond.FIRST);
         }
         return players;
     }

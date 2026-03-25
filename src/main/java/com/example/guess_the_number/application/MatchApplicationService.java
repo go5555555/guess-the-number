@@ -1,5 +1,6 @@
 package com.example.guess_the_number.application;
 
+import com.example.guess_the_number.MatchStatus;
 import com.example.guess_the_number.domain.entity.Matches;
 import com.example.guess_the_number.domain.entity.Players;
 import com.example.guess_the_number.domain.entity.Users;
@@ -10,13 +11,15 @@ import com.example.guess_the_number.domain.repository.UsersRepository;
 import com.example.guess_the_number.domain.service.MatchDomainService;
 import com.example.guess_the_number.mapper.MatchMapper;
 import com.example.guess_the_number.presentation.dto.MatchStartRequest;
-import com.example.guess_the_number.presentation.dto.MatchStatusResponse;
-import com.example.guess_the_number.presentation.dto.PieceSelectRequest;
+import com.example.guess_the_number.presentation.dto.MatchStartResponse;
+import com.example.guess_the_number.presentation.dto.FirstSelectPieceResponse;
+import com.example.guess_the_number.presentation.dto.FirstSelectPieceRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -30,41 +33,50 @@ public class MatchApplicationService {
 
 
     /*開始～数選択直前まで*/
-    //TODO NotfoundUserException　作る
+    //TODO Not foundUserException　作る
     //TODO どっちのplayerが見つからないのか分かるようにする。今のままだとプレイヤー１がない場合どっちもいないのか１だけなのか分からない。
     //TODO エラーメッセージの定数化
     @Transactional
-    public void joinMatch(MatchStartRequest matchStartRequest) {
+    public MatchStartResponse joinMatch(MatchStartRequest matchStartRequest) {
         //登録済みのユーザーか審査
-        Users user1 = usersRepository.findById(matchStartRequest.playerId1())
-                .orElseThrow(() -> new IllegalArgumentException("プレイヤー1が見つからない"));
+        Users user = usersRepository.findById(matchStartRequest.playerId())
+                .orElseThrow(() -> new IllegalArgumentException("プレイヤーが見つからない"));
 
-        Users user2 = usersRepository.findById(matchStartRequest.playerId2())
-                .orElseThrow(() -> new IllegalArgumentException("プレイヤー2が見つからない"));
-
+        Optional<Matches> waitingMatch = matchesRepository.findFirstByStatusOrderByMatchStartedAtAsc(MatchStatus.PREPARING);
         //試合開始
-        Matches newMatch = Matches.create();
-        //参加プレイヤー二人を試合に参加させる
-        List<Players> players = playerFactory.joinPlayer(user1, user2, newMatch);
-        //プレイヤーを保存
-        playersRepository.saveAll(players);
-        //先攻と後攻を決める
-        newMatch.determineTurnPlayerId(players);
-        //試合情報を保存
-        matchesRepository.save(newMatch);
+        Matches targetMatch;
+        if (waitingMatch.isEmpty()) {
+            targetMatch = Matches.create();
+            matchesRepository.save(targetMatch);
+        } else {
+            targetMatch = waitingMatch.get();
+            targetMatch.setStatus(MatchStatus.SELECTING);
+        }
+
+        // 3. プレイヤー参加（共通処理）
+        List<Players> players = playersRepository.findByMatchMatchId(targetMatch.getMatchId());
+        playersRepository.saveAll(playerFactory.joinPlayer(user,players, targetMatch));
+
+        // プレイヤーが2人揃った時だけの処理
+        if (targetMatch.getStatus() == MatchStatus.SELECTING) {
+            //List<Players> matchPlayers = playersRepository.findByMatchMatchId(targetMatch.getMatchId());
+            targetMatch.determineTurnPlayerId(players);
+            matchesRepository.save(targetMatch);
+        }
+        return matchMapper.toMatchStartResponse(targetMatch);
 
     }
 
     //TODO version（楽観的ロック）で実装　同時制御
     @Transactional
-    public MatchStatusResponse firstSelectPiece(PieceSelectRequest pieceSelectRequest) {
-        Integer matchId = pieceSelectRequest.matchId();
-        Integer playerId = pieceSelectRequest.playerId();
-        Integer firstSelectPiece = pieceSelectRequest.firstSelectPiece();
+    public FirstSelectPieceResponse firstSelectPiece(FirstSelectPieceRequest firstSelectPieceRequest) {
+        Integer matchId = firstSelectPieceRequest.matchId();
+        Integer playerId = firstSelectPieceRequest.playerId();
+        Integer firstSelectPiece = firstSelectPieceRequest.firstSelectPiece();
 
 
         Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
-        Players player = playersRepository.findByMatch_MatchIdAndPlayerId(matchId, playerId)
+        Players player = playersRepository.findByMatchMatchIdAndPlayerId(matchId, playerId)
                 .orElseThrow(() -> new RuntimeException("プレイヤーが見つかりません"));
         //数選択
         player.selectPiece(firstSelectPiece);
@@ -74,13 +86,13 @@ public class MatchApplicationService {
 
         //二人が数選択済みなら
         if (count == 2) {
-            List<Players> players = playersRepository.findByMatch_MatchId(matchId);
+            List<Players> players = playersRepository.findByMatchMatchId(matchId);
             //この試合にプレイヤーが二人いることをチェック（一応）
             matchDomainService.checkNumberOfPlayer(players);
             matchDomainService.calculateTotalPiece(match, players);
             match.changeStatusToDeclaration();
         }
-        return matchMapper.toMatchStatusResponse(match);
+        return matchMapper.toFirstSelectPieceResponse(match);
     }
 
 }

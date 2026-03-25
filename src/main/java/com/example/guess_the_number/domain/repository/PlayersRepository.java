@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface PlayersRepository extends JpaRepository<Players, Integer> {
 
-    Optional<Players> findByMatch_MatchIdAndPlayerId(Integer matchId, Integer playerId);
+    Optional<Players> findByMatchMatchIdAndPlayerId(Integer matchId, Integer playerId);
 
-    List<Players> findByMatch_MatchId(Integer matchMatchId);
+    List<Players> findByMatchMatchId(Integer matchMatchId);
 }

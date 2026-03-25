@@ -1,11 +1,14 @@
 package com.example.guess_the_number.domain.repository;
 
+import com.example.guess_the_number.MatchStatus;
 import com.example.guess_the_number.domain.entity.Matches;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public interface MatchesRepository extends JpaRepository<Matches, Integer> {
@@ -17,4 +20,6 @@ public interface MatchesRepository extends JpaRepository<Matches, Integer> {
 
     @Query("SELECT m.readyPlayerCount FROM Matches m WHERE m.matchId = :matchId")
     Integer getReadyPlayerCount(@Param("matchId") Integer matchId);
+
+    Optional<Matches> findFirstByStatusOrderByMatchStartedAtAsc(MatchStatus matchStatus);
 }

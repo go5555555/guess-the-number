@@ -23,6 +23,7 @@ public class Matches {
     @Enumerated(EnumType.STRING)
     private MatchStatus status = MatchStatus.PREPARING;
 
+    //TODO ユニークIDを持たせてることが多いけど、matchIdとセットで扱うときはplayerIDの方を持たせるように変える。
     private Integer turnPlayerId;
 
     private Integer readyPlayerCount = 0;
@@ -51,7 +52,7 @@ public class Matches {
     }
 
     public void changeStatusToDeclaration() {
-        this.status = MatchStatus.SELECTING;
+        this.status = MatchStatus.NUMBER_DECLARATION;
     }
 
 }

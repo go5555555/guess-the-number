@@ -1,13 +1,13 @@
 package com.example.guess_the_number.presentation.controller;
 
 import com.example.guess_the_number.application.MatchApplicationService;
-import com.example.guess_the_number.presentation.dto.MatchRequest;
-import com.example.guess_the_number.presentation.dto.MatchStatusResponse;
+import com.example.guess_the_number.presentation.dto.MatchStartRequest;
+import com.example.guess_the_number.presentation.dto.MatchStartResponse;
+import com.example.guess_the_number.presentation.dto.FirstSelectPieceResponse;
+import com.example.guess_the_number.presentation.dto.FirstSelectPieceRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/match")
@@ -16,14 +16,16 @@ public class MatchController {
 
     private final MatchApplicationService matchApplicationService;
 
-    @GetMapping("/start")
-    public void testStart(@ModelAttribute MatchRequest matchRequest) {
-        matchApplicationService.joinMatch(matchRequest);
+    @PostMapping("/start")
+    public ResponseEntity<MatchStartResponse> matchStart(@RequestBody MatchStartRequest matchStartRequest) {
+        MatchStartResponse response = matchApplicationService.joinMatch(matchStartRequest);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/set")
-    public void selectPiece(Integer matchId, Integer playerId, Integer firstSelectPiece) {
-        MatchStatusResponse matchStatusResponse = matchApplicationService.firstSelectPiece(matchId, playerId, firstSelectPiece);
+    public ResponseEntity<FirstSelectPieceResponse> selectPiece(FirstSelectPieceRequest firstSelectPieceRequest) {
+        FirstSelectPieceResponse response = matchApplicationService.firstSelectPiece(firstSelectPieceRequest);
+        return ResponseEntity.ok(response);
     }
 
 }
