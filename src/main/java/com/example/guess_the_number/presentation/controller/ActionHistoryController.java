@@ -1,8 +1,11 @@
 package com.example.guess_the_number.presentation.controller;
 
 import com.example.guess_the_number.application.ActionHistoryApplicationService;
-import com.example.guess_the_number.presentation.dto.ActionRequest;
+import com.example.guess_the_number.presentation.dto.DeclarationPieceRequest;
+import com.example.guess_the_number.presentation.dto.DeclarationPieceResponse;
+import com.example.guess_the_number.presentation.dto.MatchStartResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,8 +18,9 @@ public class ActionHistoryController {
     private final ActionHistoryApplicationService actionHistoryApplicationService;
 
     @PostMapping("/start")
-    public void startTurn(@RequestBody ActionRequest actionRequest) {
-        actionHistoryApplicationService.declarationTotalPiece(actionRequest);
+    public ResponseEntity<DeclarationPieceResponse> startTurn(@RequestBody DeclarationPieceRequest declarationPieceRequest) {
+        DeclarationPieceResponse response = actionHistoryApplicationService.declarationTotalPiece(declarationPieceRequest);
+        return ResponseEntity.ok(response);
     }
 
 }
