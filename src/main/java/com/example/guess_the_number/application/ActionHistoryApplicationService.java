@@ -5,6 +5,7 @@ import com.example.guess_the_number.domain.entity.Matches;
 import com.example.guess_the_number.domain.entity.Players;
 import com.example.guess_the_number.domain.repository.ActionHistoryRepository;
 import com.example.guess_the_number.domain.repository.MatchesRepository;
+import com.example.guess_the_number.domain.repository.PlayersRepository;
 import com.example.guess_the_number.domain.service.ActionHistoryDomainService;
 import com.example.guess_the_number.mapper.ActionHistoryMapper;
 import com.example.guess_the_number.presentation.dto.DeclarationPieceRequest;
@@ -19,15 +20,17 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ActionHistoryApplicationService {
     private final MatchesRepository matchesRepository;
+    private final PlayersRepository playersRepository;
     private final ActionHistoryDomainService actionHistoryDomainService;
     private final ActionHistoryRepository actionHistoryRepository;
     private final ActionHistoryMapper actionHistoryMapper;
 
     @Transactional
     public DeclarationPieceResponse declarationTotalPiece(DeclarationPieceRequest declarationPieceRequest) {
-        Players player = declarationPieceRequest.player();
+        Integer uniquePlayerId = declarationPieceRequest.uniquePlayerId();
         Integer declarationPiece = declarationPieceRequest.declarationPiece();
 
+        Players player = playersRepository.findBydUniquePlayerId(uniquePlayerId);
         Matches match = matchesRepository.findById(player.getMatch().getMatchId()).orElseThrow(() -> new RuntimeException("試合が見つかりません"));
         //先攻後攻確認　ターン数を＋する前のチェックだから、偶数が先攻・奇数なら後攻
         actionHistoryDomainService.validatePlayerTurn(match, player);

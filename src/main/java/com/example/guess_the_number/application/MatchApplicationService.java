@@ -31,7 +31,6 @@ public class MatchApplicationService {
     private final PlayerFactory playerFactory;
     private final MatchMapper matchMapper;
 
-
     /*開始～数選択直前まで*/
     //TODO Not foundUserException　作る
     //TODO どっちのplayerが見つからないのか分かるようにする。今のままだとプレイヤー１がない場合どっちもいないのか１だけなのか分からない。
@@ -55,29 +54,27 @@ public class MatchApplicationService {
 
         // 3. プレイヤー参加（共通処理）
         List<Players> players = playersRepository.findByMatchMatchId(targetMatch.getMatchId());
-        playersRepository.saveAll(playerFactory.joinPlayer(user,players, targetMatch));
+        List<Players> updatePlayers = playersRepository.saveAll(playerFactory.joinPlayer(user,players, targetMatch));
 
         // プレイヤーが2人揃った時だけの処理
         if (targetMatch.getStatus() == MatchStatus.SELECTING) {
-            //List<Players> matchPlayers = playersRepository.findByMatchMatchId(targetMatch.getMatchId());
-            targetMatch.determineTurnPlayerId(players);
+            targetMatch.determineTurnPlayerId(updatePlayers);
             matchesRepository.save(targetMatch);
         }
-        return matchMapper.toMatchStartResponse(targetMatch);
-
+        return matchMapper.toMatchStartResponse(targetMatch,updatePlayers);
     }
 
     //TODO version（楽観的ロック）で実装　同時制御
     @Transactional
     public FirstSelectPieceResponse firstSelectPiece(FirstSelectPieceRequest firstSelectPieceRequest) {
         Integer matchId = firstSelectPieceRequest.matchId();
-        Integer playerId = firstSelectPieceRequest.playerId();
+        Integer uniquePlayerId = firstSelectPieceRequest.uniquePlayerId();
         Integer firstSelectPiece = firstSelectPieceRequest.firstSelectPiece();
 
-
         Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
-        Players player = playersRepository.findByMatchMatchIdAndPlayerId(matchId, playerId)
+        Players player = playersRepository.findByMatchMatchIdAndUniquePlayerId(matchId, uniquePlayerId)
                 .orElseThrow(() -> new RuntimeException("プレイヤーが見つかりません"));
+
         //数選択
         player.selectPiece(firstSelectPiece);
         //プレイヤーが選択した回数を増やす
@@ -92,7 +89,7 @@ public class MatchApplicationService {
             matchDomainService.calculateTotalPiece(match, players);
             match.changeStatusToDeclaration();
         }
-        return matchMapper.toFirstSelectPieceResponse(match);
+        return matchMapper.toFirstSelectPieceResponse(match,player);
     }
 
 }

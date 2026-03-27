@@ -22,8 +22,8 @@ public class MatchController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/set")
-    public ResponseEntity<FirstSelectPieceResponse> selectPiece(FirstSelectPieceRequest firstSelectPieceRequest) {
+    @PostMapping("/set")
+    public ResponseEntity<FirstSelectPieceResponse> selectPiece(@RequestBody FirstSelectPieceRequest firstSelectPieceRequest) {
         FirstSelectPieceResponse response = matchApplicationService.firstSelectPiece(firstSelectPieceRequest);
         return ResponseEntity.ok(response);
     }

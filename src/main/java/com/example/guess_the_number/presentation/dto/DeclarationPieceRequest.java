@@ -4,7 +4,7 @@ import com.example.guess_the_number.domain.entity.Players;
 
 public record DeclarationPieceRequest(
 
-        Players player,
+        Integer uniquePlayerId,
         Integer declarationPiece
 ) {
 }

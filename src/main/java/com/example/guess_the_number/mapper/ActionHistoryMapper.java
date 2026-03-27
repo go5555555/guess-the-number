@@ -14,7 +14,8 @@ public class ActionHistoryMapper {
         return new DeclarationPieceResponse(
 
                 match.getMatchId(),
-                player.getPlayerId(),
+                player.getUniquePlayerId(),
+                player.getPlayerName(),
                 match.getStatus()
 
         );
