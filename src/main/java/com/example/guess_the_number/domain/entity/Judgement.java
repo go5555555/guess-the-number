@@ -13,5 +13,12 @@ public enum Judgement {
 
     private final String displayName;
 
+    public boolean isOutOrCorrect() {
+        return this == OUT || this == CORRECT ;
+    }
+
+    public boolean isOut() {
+        return this == OUT;
+    }
 }
 

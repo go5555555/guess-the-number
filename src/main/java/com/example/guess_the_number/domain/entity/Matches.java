@@ -37,6 +37,7 @@ public class Matches {
     @Setter
     private LocalDateTime matchStartedAt = LocalDateTime.now();
 
+    @Setter
     private Integer winnerPlayerId;
 
     public static Matches create() {
@@ -54,5 +55,13 @@ public class Matches {
     public void changeStatusToDeclaration() {
         this.status = MatchStatus.NUMBER_DECLARATION;
     }
+
+   public void processGameEnd(Integer uniquePlayerId, Integer enemyId){
+       if(enemyId == null) {
+           this.setWinnerPlayerId(uniquePlayerId);
+       } else {
+           this.setWinnerPlayerId(enemyId);
+       }
+   }
 
 }
