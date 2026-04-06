@@ -33,16 +33,16 @@ public class ActionHistoryDomainService {
         Integer firstSelectPiece = Objects.requireNonNull(player.getFirstSelectPiece(), player.getPlayerName() + "に初期登録数がありません");
 
         if (isCorrectDeclaration(totalPiece, declarationPiece)) {
-            Judgement judgement = Judgement.CORRECT;
-            return ActionHistory.create(match, player, declarationPiece, judgement);
+            match.setJudgement(Judgement.CORRECT);
+            return ActionHistory.create(match, player, declarationPiece);
         }
-        if (isOutDeclaration(firstSelectPiece, declarationPiece, oldActionHistory, enemyDeclarationPiece)) {
-            Judgement judgement = Judgement.OUT;
-            return ActionHistory.create(match, player, declarationPiece, judgement);
+        if (isOutDeclaration(match, firstSelectPiece, declarationPiece, oldActionHistory, enemyDeclarationPiece)) {
+            match.setJudgement(Judgement.OUT);
+            return ActionHistory.create(match, player, declarationPiece);
         }
         //上二つ以外はセーフ
-        Judgement judgement = Judgement.SAFE;
-        return ActionHistory.create(match, player, declarationPiece, judgement);
+        match.setJudgement(Judgement.SAFE);
+        return ActionHistory.create(match, player, declarationPiece);
     }
 
     //今後ロジック追加する可能性を考えるとこれだけでもメソッドを分けた方が良いので分離した
@@ -51,12 +51,13 @@ public class ActionHistoryDomainService {
     }
 
 
-    private boolean isOutDeclaration(Integer firstSelectPiece, Integer declarationPiece, List<ActionHistory> oldActionHistory, List<Integer> enemyDeclarationPiece) {
+    private boolean isOutDeclaration(Matches match, Integer firstSelectPiece, Integer declarationPiece, List<ActionHistory> oldActionHistory, List<Integer> enemyDeclarationPiece) {
         //初回で宣言できる最小値と最大値
         int min = firstSelectPiece + MIN_ADJUSTMENT;
         int max = firstSelectPiece + MAX_ADJUSTMENT;
         //最小値未満または、最大値より大きい数字を宣言したらアウト
         if (declarationPiece < min || declarationPiece > max) {
+            match.setOutReasonId(1);
             return true;
         }
 
@@ -65,16 +66,20 @@ public class ActionHistoryDomainService {
                 .map(ActionHistory::getDeclarationPiece)
                 .filter(Objects::nonNull)
                 .toList();
+
         //初回ターンでここまで来てるならセーフになるのでfalseを返す
         if (declarationPieceLog.isEmpty()) {
             return false;
         }
         //宣言済みの数字を言ったらアウト
         if (isAlreadyDeclarationPiece(declarationPiece, declarationPieceLog)) {
+            match.setOutReasonId(2);
             return true;
         }
         //相手が宣言した数字から推測して矛盾した数字を言ったらアウト
+        //TODO 3はもう少し種類分けられそう
         if (isContradictoryDeclarationPiece(firstSelectPiece, declarationPiece, enemyDeclarationPiece)) {
+            match.setOutReasonId(3);
             return true;
         }
         //全部抜けてきたらセーフなのでfalseを返す
@@ -109,6 +114,10 @@ public class ActionHistoryDomainService {
             return true;
         }
         return false;
+
+    }
+
+    public void finishReasonFetch(Matches match, ActionHistory actionHistory) {
 
     }
 

@@ -40,6 +40,13 @@ public class Matches {
     @Setter
     private Integer winnerPlayerId;
 
+    @Setter
+    @Enumerated(EnumType.STRING)
+    private Judgement judgement;
+
+    @Setter
+    private Integer outReasonId;
+
     public static Matches create() {
         return new Matches();
     }
@@ -56,12 +63,12 @@ public class Matches {
         this.status = MatchStatus.NUMBER_DECLARATION;
     }
 
-   public void processGameEnd(Integer uniquePlayerId, Integer enemyId){
-       if(enemyId == null) {
-           this.setWinnerPlayerId(uniquePlayerId);
-       } else {
-           this.setWinnerPlayerId(enemyId);
-       }
-   }
+    public void processGameEnd(Integer uniquePlayerId, Integer enemyId) {
+        if (enemyId == null) {
+            this.setWinnerPlayerId(uniquePlayerId);
+        } else {
+            this.setWinnerPlayerId(enemyId);
+        }
+    }
 
 }

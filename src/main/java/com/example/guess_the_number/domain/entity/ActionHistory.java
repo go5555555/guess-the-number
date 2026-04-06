@@ -35,7 +35,7 @@ public class ActionHistory {
     private LocalDateTime turnStartedAt;
 
     //
-    private ActionHistory(Matches match, Players player, Integer declarationPiece, Judgement judgement) {
+    private ActionHistory(Matches match, Players player, Integer declarationPiece) {
         if (match == null) throw new IllegalArgumentException("試合情報がnullです");
         if (player == null) throw new IllegalArgumentException("プレイヤー情報がnullです");
 
@@ -43,11 +43,11 @@ public class ActionHistory {
         this.player = player;
         this.turnCount = match.getTurnCount();
         this.declarationPiece = declarationPiece;
-        this.judgement = judgement;
+        this.judgement = match.getJudgement();
         this.turnStartedAt = LocalDateTime.now();
     }
 
-    public static ActionHistory create(Matches match, Players player, Integer declarationPiece, Judgement judgement) {
-        return new ActionHistory(match, player, declarationPiece, judgement);
+    public static ActionHistory create(Matches match, Players player, Integer declarationPiece) {
+        return new ActionHistory(match, player, declarationPiece);
     }
 }
