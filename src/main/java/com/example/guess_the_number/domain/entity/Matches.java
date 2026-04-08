@@ -44,9 +44,6 @@ public class Matches {
     @Enumerated(EnumType.STRING)
     private Judgement judgement;
 
-    @Setter
-    private Integer outReasonId;
-
     public static Matches create() {
         return new Matches();
     }
