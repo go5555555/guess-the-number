@@ -17,6 +17,10 @@ public interface ActionHistoryRepository extends JpaRepository<ActionHistory, In
     @Query("SELECT a.declarationPiece FROM ActionHistory a WHERE a.match.matchId = :matchId AND a.player.uniquePlayerId <> :uniquePlayerId ")
     List<Integer> findEnemyDeclarationPiece(@Param("matchId") Integer matchId, @Param("playerId") Integer playerId);
 
+    @Query("SELECT a.declarationPiece FROM ActionHistory a WHERE a.match.matchId = :matchId AND a.player.uniquePlayerId = :uniquePlayerId ")
+    List<Integer> findMyDeclarationPiece(@Param("matchId") Integer matchId, @Param("playerId") Integer playerId);
+
+
     @Query("SELECT a.declarationPiece FROM ActionHistory a WHERE a.match.matchId = :matchId ORDER BY a.actionId DESC")
     Optional<Integer> findLastDeclarationPiece(@Param("matchId") Integer matchId, Pageable pageable);
 }

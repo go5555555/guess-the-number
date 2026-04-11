@@ -11,8 +11,11 @@ import com.example.guess_the_number.domain.service.ActionHistoryDomainService;
 import com.example.guess_the_number.mapper.ActionHistoryMapper;
 import com.example.guess_the_number.presentation.dto.DeclarationPieceRequest;
 import com.example.guess_the_number.presentation.dto.DeclarationPieceResponse;
+import com.example.guess_the_number.presentation.dto.FinishReasonRequest;
+import com.example.guess_the_number.presentation.dto.FinishReasonResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,7 +29,6 @@ public class ActionHistoryApplicationService {
     private final ActionHistoryRepository actionHistoryRepository;
     private final ActionHistoryMapper actionHistoryMapper;
 
-    //TODO Matchesへ保存して、その内容をActionHistoryに保存にしたほうがいいかも。そしたらMatchesにだけバリデーション作ればLOGは安全
     @Transactional
     public DeclarationPieceResponse declarationTotalPiece(DeclarationPieceRequest declarationPieceRequest) {
         Integer uniquePlayerId = declarationPieceRequest.uniquePlayerId();
@@ -37,20 +39,39 @@ public class ActionHistoryApplicationService {
         //先攻後攻確認　ターン数を＋する前のチェックだから、偶数が先攻・奇数なら後攻
         actionHistoryDomainService.validatePlayerTurn(match, player);
         //ターン数を増やす
-        match.setTurnCount(match.getTurnCount()+1);
+        match.setTurnCount(match.getTurnCount() + 1);
 
         List<ActionHistory> oldActionHistory = actionHistoryRepository.findByMatch_MatchId(match.getMatchId());
-        List<Integer> enemyDeclarationPiece = actionHistoryRepository.getEnemyDeclarationPiece(match.getMatchId(),player.getPlayerId());
-        ActionHistory newActionHistory = actionHistoryDomainService.processDeclaration(match, player, declarationPiece,oldActionHistory,enemyDeclarationPiece);
+        List<Integer> enemyDeclarationPiece = actionHistoryRepository.findEnemyDeclarationPiece(match.getMatchId(), player.getUniquePlayerId());
+        ActionHistory newActionHistory = actionHistoryDomainService.processDeclaration(match, player, declarationPiece, oldActionHistory, enemyDeclarationPiece);
         actionHistoryRepository.save(newActionHistory);
 
         Judgement judgement = newActionHistory.getJudgement();
-        if(judgement.isOutOrCorrect()){
+        if (judgement.isOutOrCorrect()) {
             Integer enemyId = (judgement.isOut())
                     ? playersRepository.findEnemyPlayer(match.getMatchId(), uniquePlayerId).getUniquePlayerId()
                     : null;
             match.processGameEnd(uniquePlayerId, enemyId);
         }
-        return actionHistoryMapper.toDeclarationPieceResponse(match,player);
+        return actionHistoryMapper.toDeclarationPieceResponse(match, player);
     }
+
+    @Transactional
+    public FinishReasonResponse finishReason(FinishReasonRequest finishReasonRequest) {
+        Integer matchId = finishReasonRequest.matchId();
+        Integer uniquePlayerId = finishReasonRequest.uniquePlayerId();
+
+        Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new RuntimeException("試合が見つかりません"));
+        Players player = playersRepository.findByMatchMatchIdAndUniquePlayerId(matchId, uniquePlayerId).orElseThrow(() -> new RuntimeException("プレイヤーが見つかりません"));
+
+        Integer lastDeclarationPiece = actionHistoryRepository.findLastDeclarationPiece(matchId, PageRequest.of(0, 1)).orElseThrow(() -> new RuntimeException("最終宣言数が取得できませんでした"));
+
+
+        List<Integer> myDeclarationPiece = actionHistoryRepository.findMyDeclarationPiece(matchId, uniquePlayerId);
+        List<Integer> enemyDeclarationPiece = actionHistoryRepository.findEnemyDeclarationPiece(matchId, uniquePlayerId);
+
+        return actionHistoryMapper.toFinishReasonResponse(actionHistoryDomainService.finishReasonFetch(match, player, lastDeclarationPiece, myDeclarationPiece, enemyDeclarationPiece));
+
+    }
+
 }

@@ -3,6 +3,8 @@ package com.example.guess_the_number.presentation.controller;
 import com.example.guess_the_number.application.ActionHistoryApplicationService;
 import com.example.guess_the_number.presentation.dto.DeclarationPieceRequest;
 import com.example.guess_the_number.presentation.dto.DeclarationPieceResponse;
+import com.example.guess_the_number.presentation.dto.FinishReasonRequest;
+import com.example.guess_the_number.presentation.dto.FinishReasonResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,8 +26,8 @@ public class ActionHistoryController {
 
     //TODO なぜ試合が終わったのか情報の取得はここでやろうかな
     @PostMapping("/finish")
-    public ResponseEntity<DeclarationPieceResponse> finishReason(@RequestBody DeclarationPieceRequest declarationPieceRequest) {
-        DeclarationPieceResponse response = actionHistoryApplicationService.declarationTotalPiece(declarationPieceRequest);
+    public ResponseEntity<FinishReasonResponse> finishReason(@RequestBody FinishReasonRequest finishReasonRequest) {
+        FinishReasonResponse response = actionHistoryApplicationService.finishReason(finishReasonRequest);
         return ResponseEntity.ok(response);
     }
 
