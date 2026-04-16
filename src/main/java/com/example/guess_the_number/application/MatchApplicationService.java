@@ -10,10 +10,11 @@ import com.example.guess_the_number.domain.repository.PlayersRepository;
 import com.example.guess_the_number.domain.repository.UsersRepository;
 import com.example.guess_the_number.domain.service.MatchDomainService;
 import com.example.guess_the_number.mapper.MatchMapper;
+import com.example.guess_the_number.presentation.dto.FirstSelectPieceRequest;
+import com.example.guess_the_number.presentation.dto.FirstSelectPieceResponse;
 import com.example.guess_the_number.presentation.dto.MatchStartRequest;
 import com.example.guess_the_number.presentation.dto.MatchStartResponse;
-import com.example.guess_the_number.presentation.dto.FirstSelectPieceResponse;
-import com.example.guess_the_number.presentation.dto.FirstSelectPieceRequest;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,14 +33,12 @@ public class MatchApplicationService {
     private final MatchMapper matchMapper;
 
     /*開始～数選択直前まで*/
-    //TODO Not foundUserException　作る
-    //TODO どっちのplayerが見つからないのか分かるようにする。今のままだとプレイヤー１がない場合どっちもいないのか１だけなのか分からない。
     //TODO エラーメッセージの定数化
     @Transactional
     public MatchStartResponse joinMatch(MatchStartRequest matchStartRequest) {
         //登録済みのユーザーか審査
         Users user = usersRepository.findById(matchStartRequest.playerId())
-                .orElseThrow(() -> new IllegalArgumentException("プレイヤーが見つからない"));
+                .orElseThrow(() -> new EntityNotFoundException("指定されたプレイヤー(ID:" + matchStartRequest.playerId() + ")は存在しません"));
 
         Optional<Matches> waitingMatch = matchesRepository.findFirstByStatusOrderByMatchStartedAtAsc(MatchStatus.PREPARING);
         //試合開始
@@ -49,19 +48,19 @@ public class MatchApplicationService {
             matchesRepository.save(targetMatch);
         } else {
             targetMatch = waitingMatch.get();
-            targetMatch.setStatus(MatchStatus.SELECTING);
         }
 
-        // 3. プレイヤー参加（共通処理）
+        // プレイヤー参加（共通処理）
         List<Players> players = playersRepository.findByMatchMatchId(targetMatch.getMatchId());
-        List<Players> updatePlayers = playersRepository.saveAll(playerFactory.joinPlayer(user,players, targetMatch));
+        List<Players> updatePlayers = playersRepository.saveAll(playerFactory.joinPlayer(user, players, targetMatch));
 
         // プレイヤーが2人揃った時だけの処理
-        if (targetMatch.getStatus() == MatchStatus.SELECTING) {
+        if (updatePlayers.size() == 2) {
+            targetMatch.setStatus(MatchStatus.SELECTING);
             targetMatch.determineTurnPlayerId(updatePlayers);
             matchesRepository.save(targetMatch);
         }
-        return matchMapper.toMatchStartResponse(targetMatch,updatePlayers);
+        return matchMapper.toMatchStartResponse(targetMatch, updatePlayers);
     }
 
     //TODO version（楽観的ロック）で実装　同時制御
@@ -89,7 +88,7 @@ public class MatchApplicationService {
             matchDomainService.calculateTotalPiece(match, players);
             match.changeStatusToDeclaration();
         }
-        return matchMapper.toFirstSelectPieceResponse(match,player);
+        return matchMapper.toFirstSelectPieceResponse(match, player);
     }
 
 }

@@ -1,6 +1,8 @@
 package com.example.guess_the_number.domain.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,14 +21,17 @@ public class Players {
     private Integer uniquePlayerId;
 
     @Setter
+    @NotNull
     private Integer playerId;
 
     @Setter
+    @NotBlank
     private String playerName;
 
     @ManyToOne
     @JoinColumn(name = "match_id")
     @Setter
+    @NotNull
     private Matches match;
 
     @Enumerated(EnumType.STRING)
