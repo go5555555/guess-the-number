@@ -4,6 +4,7 @@ import com.example.guess_the_number.MatchStatus;
 import com.example.guess_the_number.domain.entity.Matches;
 import com.example.guess_the_number.domain.entity.Players;
 import com.example.guess_the_number.domain.entity.Users;
+import com.example.guess_the_number.domain.exception.GameBusinessException;
 import com.example.guess_the_number.domain.factory.PlayerFactory;
 import com.example.guess_the_number.domain.repository.MatchesRepository;
 import com.example.guess_the_number.domain.repository.PlayersRepository;
@@ -48,22 +49,38 @@ public class MatchApplicationService {
             matchesRepository.save(targetMatch);
         } else {
             targetMatch = waitingMatch.get();
+            if (targetMatch.getStatus() != MatchStatus.PREPARING) {
+                matchesRepository.findById(targetMatch.getMatchId()).orElseThrow(() -> new EntityNotFoundException("試合が存在しません"));
+            }
         }
-
-        // プレイヤー参加（共通処理）
-        List<Players> players = playersRepository.findByMatchMatchId(targetMatch.getMatchId());
-        List<Players> updatePlayers = playersRepository.saveAll(playerFactory.joinPlayer(user, players, targetMatch));
-
-        // プレイヤーが2人揃った時だけの処理
-        if (updatePlayers.size() == 2) {
-            targetMatch.setStatus(MatchStatus.SELECTING);
-            targetMatch.determineTurnPlayerId(updatePlayers);
-            matchesRepository.save(targetMatch);
+        // 既に参加を許可されたプレイヤー
+        List<Players> players = playerFactory.joinPlayer(user, targetMatch);
+        //ここでSAVEすることで、playerのuniquePlayerIdが採番される
+        matchesRepository.save(targetMatch);
+        if (players.size() == 2) {
+            targetMatch.determineTurnPlayerId(players);
+            //ステータス変更は最後の最後がいい気がしたのでここにした
+            targetMatch.changeStatusToSelecting();
         }
-        return matchMapper.toMatchStartResponse(targetMatch, updatePlayers);
+        return matchMapper.toMatchStartResponse(targetMatch, players);
     }
 
-    //TODO version（楽観的ロック）で実装　同時制御
+    //TODO ブラウザ強制と閉じとかの予期せぬ切断に対する対策は余裕があったら実装
+    //マッチする前にキャンセルボタン押した場合の退出
+    @Transactional
+    public void leaveMatch(Integer matchId, Integer userId) {
+        Matches match = matchesRepository.findById(matchId)
+                .orElseThrow(() -> new GameBusinessException("試合が見つかりません"));
+
+        if (match.getStatus().isPreparing()) {
+            // マッチング前：潔く試合ごと削除（カスケードでPlayerも消える）
+            matchesRepository.delete(match);
+        } else {
+            //TODO マッチした後の退出処理は後で実装
+            //handleForfeiture(match, userId);
+        }
+    }
+
     @Transactional
     public FirstSelectPieceResponse firstSelectPiece(FirstSelectPieceRequest firstSelectPieceRequest) {
         Integer matchId = firstSelectPieceRequest.matchId();

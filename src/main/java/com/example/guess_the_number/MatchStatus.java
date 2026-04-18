@@ -12,4 +12,8 @@ public enum MatchStatus {
     FINISHED("終了"); // 終了
 
     private final String displayName;
+
+    public boolean isPreparing() {
+        return this == PREPARING;
+    }
 }

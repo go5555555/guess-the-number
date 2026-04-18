@@ -19,10 +19,12 @@ public class Users {
 
     private String userName;
 
-    public static Users createUser(String userName) {
-        Users user = new Users();
-        user.userName = userName;
-        return user;
+    private Users(String userName) {
+        this.userName = userName;
+    }
+
+    public static Users create(String userName) {
+        return new Users(userName);
     }
 
     public void changeName(String newName) {

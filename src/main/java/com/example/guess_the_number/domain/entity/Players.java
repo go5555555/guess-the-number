@@ -28,7 +28,8 @@ public class Players {
     @NotBlank
     private String playerName;
 
-    @ManyToOne
+    //LAZYはプレイヤーをセレクトした際にMatchesを自動で取得しないようにする設定。（無駄なセレクトをしないため）
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "match_id")
     @Setter
     @NotNull
@@ -40,7 +41,7 @@ public class Players {
 
     private Integer firstSelectPiece;
 
-    public static Players create(){
+    public static Players create() {
         return new Players();
     }
 

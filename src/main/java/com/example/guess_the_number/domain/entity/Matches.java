@@ -1,6 +1,7 @@
 package com.example.guess_the_number.domain.entity;
 
 import com.example.guess_the_number.MatchStatus;
+import com.example.guess_the_number.domain.exception.GameBusinessException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -19,7 +21,6 @@ public class Matches {
     @GeneratedValue(strategy = GenerationType.IDENTITY)//自動採番
     private Integer matchId;
 
-    @Setter
     @Enumerated(EnumType.STRING)
     private MatchStatus status = MatchStatus.PREPARING;
 
@@ -37,6 +38,9 @@ public class Matches {
     @Setter
     private LocalDateTime matchStartedAt = LocalDateTime.now();
 
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Players> participationPlayers = new ArrayList<>();
+
     @Setter
     private Integer winnerPlayerId;
 
@@ -46,6 +50,26 @@ public class Matches {
 
     public static Matches create() {
         return new Matches();
+    }
+
+    public List<Players> addParticipationPlayer(Players candidatePlayer) {
+        if (this.participationPlayers == null) {
+            this.participationPlayers = new ArrayList<>();
+        }
+        boolean alreadyJoined = this.participationPlayers.stream().anyMatch(p -> p.getPlayerId().equals(candidatePlayer.getPlayerId()));
+        if (alreadyJoined) {
+            throw new GameBusinessException("既に参加しています（ID: " + candidatePlayer.getPlayerId() + "）");
+        }
+
+        //上の処理を抜けて参加が認められる
+        this.participationPlayers.add(candidatePlayer);
+        candidatePlayer.setMatch(this);
+        return this.participationPlayers;
+
+    }
+
+    public void changeStatusToSelecting() {
+        this.status = MatchStatus.SELECTING;
     }
 
     public void determineTurnPlayerId(List<Players> players) {
