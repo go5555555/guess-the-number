@@ -2,6 +2,7 @@ package com.example.guess_the_number.domain.service;
 
 import com.example.guess_the_number.domain.entity.Matches;
 import com.example.guess_the_number.domain.entity.Players;
+import com.example.guess_the_number.domain.exception.GameBusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,15 @@ public class MatchDomainService {
                 totalPiece += p.getFirstSelectPiece();
             }
         }
+
+        if (totalPiece == 0 || totalPiece == players.get(0).getFirstSelectPiece() || totalPiece == players.get(1).getFirstSelectPiece()) {
+            throw new GameBusinessException("初期数が上手くセットされていません");
+        }
+
+        if (totalPiece > 20) {
+            throw new GameBusinessException("あり得ない初期数が選択されています");
+        }
+
         matches.setTotalPiece(totalPiece);
     }
 
