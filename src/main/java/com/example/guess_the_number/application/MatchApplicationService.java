@@ -87,9 +87,9 @@ public class MatchApplicationService {
         Integer uniquePlayerId = firstSelectPieceRequest.uniquePlayerId();
         Integer firstSelectPiece = firstSelectPieceRequest.firstSelectPiece();
 
-        Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new IllegalArgumentException("試合が見つかりません"));
+        Matches match = matchesRepository.findById(matchId).orElseThrow(() -> new EntityNotFoundException("試合が見つかりません"));
         Players player = playersRepository.findByMatchMatchIdAndUniquePlayerId(matchId, uniquePlayerId)
-                .orElseThrow(() -> new RuntimeException("プレイヤーが見つかりません"));
+                .orElseThrow(() -> new EntityNotFoundException("プレイヤーが見つかりません"));
 
         //数選択
         player.selectPiece(firstSelectPiece);
@@ -101,7 +101,7 @@ public class MatchApplicationService {
         if (count == 2) {
             List<Players> players = playersRepository.findByMatchMatchId(matchId);
             //この試合にプレイヤーが二人いることをチェック（一応）
-            matchDomainService.checkNumberOfPlayer(players);
+            matchDomainService.validationNumberOfPlayer(players);
             matchDomainService.calculateTotalPiece(match, players);
             match.changeStatusToDeclaration();
         }

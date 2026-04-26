@@ -12,6 +12,25 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MatchDomainService {
 
+    public void validationNumberOfPlayer(List<Players> players) {
+        // 1. null 対策を先にする
+        if (players == null || players.isEmpty()) {
+            throw new GameBusinessException("プレイヤーが見つかりません");
+        }
+
+        if (players.size() == 1) {
+            // null が混じっていても、最初の要素を取得して安全に例外に含める
+            Players player = players.get(0);
+            String name = (player != null) ? player.getPlayerName() : "不明なプレイヤー";
+            throw new GameBusinessException(name + " 以外のプレイヤーが見つかりません");
+        }
+
+        if (players.size() > 2) {
+            throw new GameBusinessException("プレイヤーが多すぎます");
+        }
+    }
+
+
     public void calculateTotalPiece(Matches matches, List<Players> players) {
         Integer totalPiece = 0;
 
@@ -32,21 +51,4 @@ public class MatchDomainService {
         matches.setTotalPiece(totalPiece);
     }
 
-    public void checkNumberOfPlayer(List<Players> players) {
-        // 1. null 対策を先にする
-        if (players == null || players.isEmpty()) {
-            throw new IllegalArgumentException("プレイヤーが見つかりません");
-        }
-
-        if (players.size() == 1) {
-            // null が混じっていても、最初の要素を取得して安全に例外に含める
-            Players player = players.get(0);
-            String name = (player != null) ? player.getPlayerName() : "不明なプレイヤー";
-            throw new IllegalArgumentException(name + " 以外のプレイヤーが見つかりません");
-        }
-
-        if (players.size() > 2) {
-            throw new IllegalArgumentException("プレイヤーが多すぎます");
-        }
-    }
 }
